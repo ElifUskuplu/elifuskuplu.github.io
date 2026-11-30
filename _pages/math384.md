@@ -26,5 +26,8 @@ This course is offered by the IUB math department. For the official information 
 - [Week 10](/files/logic-week-10.html)
 - [Exam 2 Question Pool](/files/M384-Exam2-QuestionPool.pdf)
 - [Week 12](/files/logic-week-12.html)
-- [Week 13](/files/logic-week-13.html)
+- [Week 13](/files/logic-week-13.html)  [Week 13 Supplemental Note](/files/logic-week-13-supp.html)
+- [Week 14](/files/logic-week-14.html)
+
+
 
