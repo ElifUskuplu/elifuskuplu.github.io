@@ -27,4 +27,6 @@ This course is offered by the IUB math department. For the official information 
 - [Exam 2 Sample Questions](/files/M301-SampleMidterm2.pdf)
 - [Week 12](/files/linalg-week-12.html)
 - [Week 13](/files/linalg-week-13.html)
+- [Week 14](/files/linalg-week-14.html)
+
 
