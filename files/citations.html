@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>citations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Layout: profile header on top; publication table on the left, metrics + yearly chart on the right (stacks on phones). */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --line: #e2e5ea;
+  --ink: #1d2128;
+  --ink-2: #555c68;
+  --ink-3: #7b8290;
+  --accent: #1a5fb4;
+  --accent-soft: #e8f0fb;
+  --bar: #2a78d6;
+  --good-bg: #e3f4e6; --good-ink: #1f6b2c;
+  --self-bg: #fdecdc; --self-ink: #8a4510;
+  --co-bg: #fbf3cf; --co-ink: #74600a;
+  --tag-bg: #eef0f3; --tag-ink: #4a515c;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #15171b; --surface: #1d2025; --line: #2e333b;
+    --ink: #eceef2; --ink-2: #b4bac5; --ink-3: #8d94a1;
+    --accent: #7fb2f0; --accent-soft: #1f2c3f; --bar: #3987e5;
+    --good-bg: #1d3323; --good-ink: #9ad7a6;
+    --self-bg: #3a2717; --self-ink: #f2b885;
+    --co-bg: #352f13; --co-ink: #e6cf6e;
+    --tag-bg: #262a31; --tag-ink: #c3c8d1;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #15171b; --surface: #1d2025; --line: #2e333b;
+  --ink: #eceef2; --ink-2: #b4bac5; --ink-3: #8d94a1;
+  --accent: #7fb2f0; --accent-soft: #1f2c3f; --bar: #3987e5;
+  --good-bg: #1d3323; --good-ink: #9ad7a6;
+  --self-bg: #3a2717; --self-ink: #f2b885;
+  --co-bg: #352f13; --co-ink: #e6cf6e;
+  --tag-bg: #262a31; --tag-ink: #c3c8d1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+
+/* Header */
+.profile { display: flex; gap: 20px; align-items: center; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.avatar { flex: none; width: 96px; height: 96px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--font-display); font-size: 36px; font-weight: 600; }
+.profile h1 { font-family: var(--font-display); font-weight: 600; font-size: 28px; margin: 0 0 6px; text-wrap: balance; }
+.interests { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; }
+.interests li { color: var(--accent); font-size: 14.5px; }
+.updated { color: var(--ink-3); font-size: 13px; margin-top: 8px; }
+
+/* Main grid */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; margin-top: 20px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: 1fr; } .side { order: -1; } }
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13.5px; background: transparent; color: var(--ink-2); border: 0; padding: 5px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.ctl-label { color: var(--ink-3); font-size: 13px; }
+
+/* Publication table */
+.pubs { width: 100%; border-collapse: collapse; }
+.pubs th { text-align: left; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--ink-3); padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.pubs th button { all: unset; cursor: pointer; }
+.pubs th button:hover { color: var(--ink); }
+.pubs th button[aria-sort="descending"]::after { content: " ▾"; }
+.pubs th button[aria-sort="ascending"]::after { content: " ▴"; }
+.pubs th.num, .pubs td.num { text-align: right; width: 84px; }
+.pubs td { padding: 12px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.p-title { font-size: 15.5px; font-weight: 600; }
+.p-title a { color: var(--accent); }
+.p-authors, .p-venue { color: var(--ink-2); font-size: 13.5px; }
+.p-authors b { color: var(--ink); font-weight: 600; }
+.p-venue { color: var(--ink-3); }
+.count-btn { font: inherit; font-size: 15px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 2px 4px; font-variant-numeric: tabular-nums; }
+.count-btn:hover { text-decoration: underline; }
+.count-zero { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.year { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+tr.cites td { background: var(--surface); padding: 6px 12px 12px; }
+.cite-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.cite-list li { padding-top: 8px; border-top: 1px dashed var(--line); }
+.cite-list li:first-child { border-top: 0; }
+.c-title { font-weight: 600; font-size: 14px; }
+.c-meta { color: var(--ink-2); font-size: 13px; }
+.pills { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.pill { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--tag-bg); color: var(--tag-ink); }
+.pill.ind { background: var(--good-bg); color: var(--good-ink); }
+.pill.self { background: var(--self-bg); color: var(--self-ink); }
+.pill.co { background: var(--co-bg); color: var(--co-ink); }
+.c-note { color: var(--ink-3); font-size: 12.5px; margin-top: 2px; }
+
+/* Side panel */
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 16px; background: var(--bg); }
+.card h2 { font-family: var(--font-display); font-size: 17px; font-weight: 600; margin: 0 0 10px; }
+.metrics { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.metrics th, .metrics td { padding: 7px 4px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.metrics thead th { color: var(--ink-3); font-weight: 600; font-size: 12.5px; text-align: right; }
+.metrics thead th:first-child { text-align: left; }
+.metrics tbody th { text-align: left; font-weight: 400; color: var(--ink-2); }
+.metrics td { text-align: right; font-weight: 600; }
+.chart { margin-top: 16px; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .axis text { fill: var(--ink-3); font-size: 11px; font-family: var(--font-body); }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .bar { fill: var(--bar); }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .bar, .chart .bar.on { opacity: .8; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 4px 8px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .1s; }
+.tip.show { opacity: 1; }
+.summary { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.summary div { background: var(--surface); border-radius: 6px; padding: 8px 10px; }
+.summary b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.summary span { font-size: 12px; color: var(--ink-2); }
+.notes { margin-top: 20px; }
+.notes ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13.5px; display: grid; gap: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 520px) {
+  .profile { flex-direction: column; align-items: flex-start; }
+  .avatar { width: 72px; height: 72px; font-size: 28px; }
+  .pubs th.num, .pubs td.num { width: 60px; }
+}
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="profile">
+    <div class="avatar" aria-hidden="true">EÜ</div>
+    <div>
+      <h1>Elif Üsküplü</h1>
+      <div class="updated">Citations compiled and verified manually as of December 3, 2026.</div>
+    </div>
+  </header>
+
+  <div class="main">
+    <section aria-labelledby="pubs-h">
+      <h2 id="pubs-h" class="sr">Publications</h2>
+      <div class="controls">
+        <span class="ctl-label" id="mode-l">Citations counted</span>
+        <div class="seg" role="group" aria-labelledby="mode-l">
+          <button type="button" id="mode-all" aria-pressed="true">All</button>
+          <button type="button" id="mode-ind" aria-pressed="false">Independent only</button>
+        </div>
+      </div>
+      <table class="pubs">
+        <thead>
+          <tr>
+            <th scope="col"><button type="button" id="sort-title">Title</button></th>
+            <th scope="col" class="num"><button type="button" id="sort-cites" aria-sort="descending">Cited by</button></th>
+            <th scope="col" class="num"><button type="button" id="sort-year">Year</button></th>
+          </tr>
+        </thead>
+        <tbody id="pub-body"></tbody>
+      </table>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>Citation metrics</h2>
+        <table class="metrics">
+          <thead><tr><th scope="col"></th><th scope="col">All</th><th scope="col">Since 2021</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Citations</th><td id="m-c-all"></td><td id="m-c-since"></td></tr>
+            <tr><th scope="row">h-index</th><td id="m-h-all"></td><td id="m-h-since"></td></tr>
+            <tr><th scope="row">i10-index</th><td id="m-i-all"></td><td id="m-i-since"></td></tr>
+          </tbody>
+        </table>
+        <div class="chart" id="chart">
+          <div class="tip" id="tip" role="status"></div>
+        </div>
+        <table class="sr" id="chart-table"><caption>Citations per year</caption><tbody></tbody></table>
+        <div class="summary" aria-label="Citation types">
+          <div><b id="s-ind"></b><span>Independent</span></div>
+          <div><b id="s-self"></b><span>Self-citations</span></div>
+          <div><b id="s-co"></b><span>Co-author</span></div>
+        </div>
+      </div>
+      <div class="card notes">
+        <h2>Notes</h2>
+        <ul>
+          <li>Counts may differ from Google Scholar. Duplicate Scholar entries were merged into a single citation and incorrect matches were removed.</li>
+          <li>The h-index and i10-index are calculated from the citations listed here. With "Independent only" selected, self-citations and co-author citations are excluded.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const ME = "E. Üsküplü";
+const PUBS = [
+  { id: "fpb", title: "FormalProofBench: Can Models Write Graduate Level Math Proofs That Are Formally Verified?", authors: "N. Ravi, K. Ying, V. Nesterov, R. Krishnan, E. Üsküplü, B. Xia, J. Aswedige, L. Nashold", venue: "arXiv:2603.26996; ICLR 2026 Workshop VerifAI-2", year: 2026, url: "https://arxiv.org/abs/2603.26996" },
+  { id: "qc", title: "QC-LDPC Codes from Difference Matrices and Difference Covering Arrays", authors: "D. M. Donovan, A. Rao, E. Üsküplü, E. Ş. Yazıcı", venue: "IEEE Access 11, 52141–52157", year: 2023, url: "https://doi.org/10.1109/ACCESS.2023.3279327" },
+  { id: "hr", title: "High-Rate LDPC Codes from Partially Balanced Incomplete Block Designs", authors: "D. Donovan, A. Price, A. Rao, E. Üsküplü, E. Ş. Yazıcı", venue: "Journal of Algebraic Combinatorics 55, 259–275", year: 2022, url: "https://doi.org/10.1007/s10801-021-01111-0" },
+  { id: "ln", title: "Formalizing Locally Nameless Syntax with Cofinite Quantification", authors: "E. Üsküplü", venue: "", year: null, url: "https://scholar.google.com/citations?view_op=view_citation&hl=tr&user=p6hmr5wAAAAJ&citation_for_view=p6hmr5wAAAAJ:Y0pCki6q_DkC" },
+  { id: "exo", title: "Formalizing Two-Level Type Theory with Cofibrant Exo-Nat", authors: "E. Üsküplü", venue: "Mathematical Structures in Computer Science 35, e30", year: 2025, url: "https://doi.org/10.1017/S0960129525100297" },
+  { id: "ktx", title: "KnowTeX: Visualizing Mathematical Dependencies", authors: "E. Üsküplü, L. S. Moss, V. de Paiva", venue: "arXiv:2601.15294", year: 2025, url: "https://arxiv.org/abs/2601.15294" },
+  { id: "par", title: "Internal Relational Parametricity, without an Interval", authors: "T. Altenkirch, A. Kaposi, M. Shulman, E. Üsküplü", venue: "TYPES 2024 – Abstracts, Copenhagen", year: 2024, url: "https://types2024.itu.dk/abstracts.pdf" },
+  { id: "brc", title: "Formalizing the Bruck-Ryser-Chowla Theorem: Combinatorial Design Theory in Lean", authors: "E. J. Wang, E. Üsküplü", venue: "17th International Conference on Interactive Theorem Proving (ITP 2026)", year: 2026, url: "" },
+  { id: "pid", title: "From Parametricity to Identity Types", authors: "T. Altenkirch, A. Kaposi, M. Shulman, E. Üsküplü", venue: "TYPES 2025", year: 2025, url: "https://msp.cis.strath.ac.uk/types2025/TYPES2025-book-of-abstracts.pdf#page=98" },
+  { id: "thesis", title: "LDPC Codes from Partially Balanced Incomplete Block Designs", authors: "E. Üsküplü", venue: "Thesis, Koç University", year: 2019, url: "" }
+];
+// kind: ind = independent, self = self-citation, co = co-author citation
+const CITES = [
+  ["fpb","AutoformBench: A Lean Formalization Benchmark for Advanced Mathematics","A. Rammal, C. Arnal, N. Patel, F. Gloeckle, B. Piotrowski, A. Hayat, J. Kempe, R. Munos, V. Cabannes","NeurIPS 2026 Workshop MATH-AI",2026,"ind","Workshop","https://hal.science/hal-05828387/"],
+  ["fpb","h1: A Taste of the Bitter Lesson in Automated Theorem Proving","S. Moalla, A. Rammal, N. Patel, R. Munos, J. Kempe","arXiv:2610.35962",2026,"ind","Preprint","https://arxiv.org/abs/2610.35962"],
+  ["fpb","P⁴Bench: Contamination-Proof, Publicly Verifiable, and Privacy-Preserving LLM Evaluation via Zero-Knowledge Proofs","E. Zhao, Y. Zhang, Z. Zhang, W. Wu, D. He","ICML 2026, 3rd AI for Math Workshop",2026,"ind","Workshop","https://openreview.net/forum?id=SAY3zZt2my"],
+  ["fpb","Beyond Benchmarks: MathArena as an Evaluation Platform for Mathematics with LLMs","J. Dekoninck, N. Jovanović, T. Gehrunger, K. Rögnvaldsson, I. Petrov, C. Sun, M. Vechev","AI4Math@ICML 2026; arXiv:2605.00674",2026,"ind","Workshop","https://arxiv.org/abs/2605.00674"],
+  ["fpb","LEAP: Supercharging LLMs for Formal Mathematics with Agentic Frameworks","P.-N. Kung, L. Song, D. Hwang, J. Yoon, C.-L. Li, S. Severini, M. Olšák, E. Lockhart, Q. V. Le, B. Gokturk, T. Luong, T. Pfister, N. Peng","arXiv:2606.03303",2026,"ind","Preprint","https://arxiv.org/abs/2606.03303"],
+  ["fpb","CAM-Bench: A Benchmark for Computational and Applied Mathematics in Lean","W. Long, Y. Zhang, C. Li, L. Zhou, C. Sun, Z. Wen","arXiv:2605.17255",2026,"ind","Preprint","https://arxiv.org/abs/2605.17255"],
+  ["fpb","Recurrence: An Evolving Research-State Copilot for Mathematics","J. Li","ICML 2026, 3rd AI for Math Workshop",2026,"ind","Workshop","https://openreview.net/forum?id=4yKKwaYKnt"],
+  ["fpb","ReuF2F: Benchmarking Coding Agents on Formalized Undergraduate Research Problems","Z. Zheng, Y. Liu, Y. Zhao, C. Zheng, J. Zhu, J. Chen, K. Zhang, K. D. Wong, L. Yang, R. Shan, S. Chen, T. Zhu, W. Zhang, X. Li, Y. Hu, Y. Lin, Y. Chen, Z. Ou, J. Lin, J. Avigad, P. Tetali, J. Chen, S. Welleck","arXiv:2610.27046",2026,"ind","Preprint","https://arxiv.org/abs/2610.27046"],
+  ["fpb","Not All Proofs Are Equal: Evaluating LLM Proof Quality Beyond Correctness","I. Petrov, J. Dekoninck, D. I. Dimitrov, M. Vechev","NeurIPS 2026 Evaluations and Datasets Track",2026,"ind","Conference","https://arxiv.org/abs/2605.10379"],
+  ["fpb","StochBench: A Domain-Specific Benchmark for Stochastic Processes in Lean","I. Davidovich, D. Ganguly, V. Singh, V. Chaudhary","NeurIPS 2026 Workshop MATH-AI; arXiv:2609.09264",2026,"ind","Workshop","https://arxiv.org/abs/2609.09264"],
+  ["fpb","LCIA Self-Play: The London Court of International Arbitration as a Benchmark for Verifiable Self-Evolving Scientific Agents","D. S. Lewis, H. Yi","ICML 2026, 3rd AI for Math Workshop",2026,"ind","Workshop","https://openreview.net/forum?id=WpdqYk3zaq"],
+  ["fpb","From Solvers to Research: Large Language Model-Driven Formal Mathematics at the Research Frontier","E. Jiang, X. Liang, J. Zhang, J. Baker, Z. Zhang, Y. Wan, Y. Li, J. Yu, M. Li, H. Deng, A. Taylor, R. Raghavan, M. Simon, H. Chae, J.-C. Gu, X. He, K. Hess, E. Ji, Y. Kou, T.-H. Lin, J. Lu, J. Mauro, V. Sahai, Z. Tan, H. Li, Y. Zhang, K. Zheng, L. Zhu, D. Liu, J. Sidhu, I. Hair, E. Jun, Y. N. Wu, A. L. Bertozzi, K.-W. Chang, R. Meka, M. Sottile, N. Peng, A. Sahai, T. Tao, W. Wang","arXiv:2607.07779",2026,"ind","Preprint","https://arxiv.org/abs/2607.07779"],
+  ["qc","Декодирование помехоустойчивого блокового кода в условиях априорной неопределенности","А. А. Двилянский, А. В. Юрлов","Известия ЮЗГУ. Серия: Управление, вычислительная техника, информатика. Медицинское приборостроение 14(4), 8–27",2024,"ind","Journal","https://uprinmatus.elpub.ru/jour/article/view/231"],
+  ["qc","Deep Learning–Enabled and Quantization-Aware Burst-Resilient LDPC Decoding for 6G Sensor and IoT Communication Systems: A Review","S. P. Lingampally, C. Adupa, G. K. Maurya","IEEE Sensors Journal",2026,"ind","Journal","https://ieeexplore.ieee.org/abstract/document/11498587/"],
+  ["qc","Near Regular LDPC Codes Based on Combinatorial Designs","S. Saurabh, S. N. Topno, K. Sinha","Discrete Mathematics, Algorithms and Applications",2025,"ind","Journal","https://doi.org/10.1142/S1793830924500976"],
+  ["qc","Customization of the Parity Check Matrices for the Short Length Binary LDPC Codes","S. K. Bairwa, Lucky, A. K. Garg, V. Janyani, Param, P. K. Pandey","Defence Science Journal 76(1)",2026,"ind","Journal","http://publicationsdrdo.in/index.php/dsj/article/view/20832"],
+  ["qc","An Optimized Detection Algorithm for Identifying 6-Cycles in Quasi-Cyclic Polar Codes","E. Raeisi, M. R. Sadeghi","Physical Communication (Elsevier)",2026,"ind","Journal","https://www.sciencedirect.com/science/article/pii/S1874490726000534"],
+  ["hr","LDPC Codes Based on New Combinatorial Designs","S. Saurabh, K. Sinha","Statistics and Applications 22(2), 109–119",2024,"ind","Journal","https://ssca.org.in/media/6_SA76072023_R1_SA_28112023_Shyam_Saurabh_FINAL_Finally_Sjt5MXE.pdf"],
+  ["hr","LDPC Codes Based on α-Resolvable Designs","S. Saurabh, K. Sinha","SN Computer Science 4(5), 617",2023,"ind","Journal","https://doi.org/10.1007/s42979-023-02088-2"],
+  ["hr","Improved Constructions of Low-Density Parity-Check Codes","A. K. Price","Thesis, Queensland University of Technology",2019,"co","Thesis","https://eprints.qut.edu.au/128373"],
+  ["hr","QC-LDPC Codes from Difference Matrices and Difference Covering Arrays","D. M. Donovan, A. Rao, E. Üsküplü, E. Ş. Yazıcı","IEEE Access 11, 52141–52157",2023,"self","Journal","https://doi.org/10.1109/ACCESS.2023.3279327"],
+  ["ln","Equational Reasoning Modulo Commutativity in Languages with Binders","A. K. Caires-Santos, M. Fernández, D. Nantes-Sobrinho","CADE 2025, Springer LNCS",2025,"ind","Conference","https://doi.org/10.1007/978-3-031-99984-0_33"],
+  ["exo","Extension Types for Free","N. Kraus","arXiv:2607.27387",2026,"ind","Preprint","https://arxiv.org/abs/2607.27387"],
+  ["exo","Two-Level Type Theory in Lean and Application to Semi-Simplicial Types in HoTT","A. Mathieu","Internship thesis, ENS Paris / Chalmers",2024,"ind","Thesis","https://microbo.eu/thesis/2ltt-in-lean-and-applications-in-hott/thesis.pdf"],
+  ["exo","Displayed Type Theory and Semi-Simplicial Types","A. Kolomatskaia, M. Shulman","Mathematical Structures in Computer Science 35, e34",2025,"ind","Journal","https://doi.org/10.1017/S096012952510025X"],
+  ["exo","Type Theory and Higher Structures","A. Kolomatskaia","PhD thesis, Stony Brook University",2024,"ind","Thesis","https://search.proquest.com/openview/e34a137fc3e7829d55583e8fa4a6acab/1"],
+  ["exo","Two-Level Type Theory and Applications","D. Annenkov, P. Capriotti, N. Kraus, C. Sattler","arXiv:1705.03307v5",2026,"ind","Preprint","https://arxiv.org/abs/1705.03307v5"],
+  ["ktx","Dependency Graphs of Mathematical Arguments: Representation, Structural Measurement, and Proof Review","E. Park","arXiv:2610.36776",2026,"ind","Preprint","https://arxiv.org/abs/2610.36776"],
+  ["ktx","The Network Structure of Mathlib","X. Li, N. Peng, S. Severini, P. Shafto","arXiv:2604.24797",2026,"ind","Preprint","https://arxiv.org/abs/2604.24797"],
+  ["ktx","COMPOSE: Composing Future Theorems from Citations and Formal Structure","D. Busbib, M. Werman","arXiv:2605.30333",2026,"ind","Preprint","https://arxiv.org/abs/2605.30333"],
+  ["ktx","What Has Actually Been Proved? Auditable Paper-to-Lean Alignment with LeanTrail","F. Venturim, L. Estrada, C. Silva, J. Poco","arXiv:2610.35926",2026,"ind","Preprint","https://arxiv.org/abs/2610.35926"],
+  ["par","From Parametricity to Identity Types","T. Altenkirch, A. Kaposi, M. Shulman, E. Üsküplü","TYPES 2025 Book of Abstracts, p. 98",2025,"self","Abstract","https://msp.cis.strath.ac.uk/types2025/TYPES2025-book-of-abstracts.pdf#page=98"]
+].map(([pub, title, authors, venue, year, kind, type, url]) => ({ pub, title, authors, venue, year, kind, type, url }));
+
+const KIND_LABEL = { ind: "Independent", self: "Self-citation", co: "Co-author" };
+const SINCE = 2021;
+const YEARS = [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+let mode = "all";
+let sortKey = "cites";
+let sortDir = -1;
+const open = new Set();
+
+function counted(c) { return mode === "all" || c.kind === "ind"; }
+function citesOf(pubId) { return CITES.filter(c => c.pub === pubId && counted(c)); }
+function hIndex(counts) { const s = [...counts].sort((a, b) => b - a); let h = 0; while (h < s.length && s[h] >= h + 1) h++; return h; }
+
+function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch])); }
+function boldMe(a) { return esc(a).replace(esc(ME), "<b>" + esc(ME) + "</b>"); }
+
+function renderMetrics() {
+  const all = PUBS.map(p => citesOf(p.id).length);
+  const since = PUBS.map(p => citesOf(p.id).filter(c => c.year >= SINCE).length);
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  document.getElementById("m-c-all").textContent = sum(all);
+  document.getElementById("m-c-since").textContent = sum(since);
+  document.getElementById("m-h-all").textContent = hIndex(all);
+  document.getElementById("m-h-since").textContent = hIndex(since);
+  document.getElementById("m-i-all").textContent = all.filter(n => n >= 10).length;
+  document.getElementById("m-i-since").textContent = since.filter(n => n >= 10).length;
+  document.getElementById("s-ind").textContent = CITES.filter(c => c.kind === "ind").length;
+  document.getElementById("s-self").textContent = CITES.filter(c => c.kind === "self").length;
+  document.getElementById("s-co").textContent = CITES.filter(c => c.kind === "co").length;
+}
+
+function renderChart() {
+  const host = document.getElementById("chart");
+  const tip = document.getElementById("tip");
+  host.querySelectorAll("svg").forEach(n => n.remove());
+  const data = YEARS.map(y => ({ y, n: CITES.filter(c => c.year === y && counted(c)).length }));
+  const W = 288, H = 150, padL = 26, padB = 20, padT = 8;
+  const max = Math.max(...data.map(d => d.n));
+  const top = Math.max(5, Math.ceil(max / 5) * 5);
+  const ticks = [0, top / 2, top];
+  const plotW = W - padL, plotH = H - padB - padT;
+  const step = plotW / data.length, bw = Math.min(22, step * 0.6);
+  const yOf = v => padT + plotH - (v / top) * plotH;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Citations per year">`;
+  s += `<g class="grid">` + ticks.map(t => `<line x1="${padL}" x2="${W}" y1="${yOf(t)}" y2="${yOf(t)}"/>`).join("") + `</g>`;
+  s += `<g class="axis">` + ticks.map(t => `<text x="${padL - 6}" y="${yOf(t) + 4}" text-anchor="end">${t}</text>`).join("");
+  data.forEach((d, i) => { const cx = padL + step * i + step / 2; s += `<text x="${cx}" y="${H - 4}" text-anchor="middle">${d.y}</text>`; });
+  s += `</g>`;
+  data.forEach((d, i) => {
+    const cx = padL + step * i + step / 2, x = cx - bw / 2;
+    const y = yOf(d.n), h = Math.max(0, padT + plotH - y);
+    const r = Math.min(4, h, bw / 2);
+    const path = h > 0 ? `M${x},${y + h} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${y + h} Z` : "";
+    s += `<rect class="hit" x="${padL + step * i}" y="${padT}" width="${step}" height="${plotH}" data-i="${i}"/>`;
+    if (path) s += `<path class="bar" d="${path}" data-i="${i}"/>`;
+  });
+  s += `</svg>`;
+  host.insertAdjacentHTML("afterbegin", s);
+  const svg = host.querySelector("svg");
+  svg.querySelectorAll(".hit").forEach(el => {
+    const i = +el.dataset.i, d = data[i];
+    const show = () => {
+      const r = svg.getBoundingClientRect(), sc = r.width / W;
+      tip.textContent = `${d.y}: ${d.n} citation${d.n === 1 ? "" : "s"}`;
+      tip.style.left = ((padL + step * i + step / 2) * sc) + "px";
+      tip.style.top = (yOf(d.n) * sc) + "px";
+      tip.classList.add("show");
+      svg.querySelectorAll(".bar").forEach(b => b.classList.toggle("on", +b.dataset.i === i));
+    };
+    el.addEventListener("mouseenter", show);
+    el.addEventListener("mouseleave", () => { tip.classList.remove("show"); svg.querySelectorAll(".bar").forEach(b => b.classList.remove("on")); });
+  });
+  document.querySelector("#chart-table tbody").innerHTML = data.map(d => `<tr><th scope="row">${d.y}</th><td>${d.n}</td></tr>`).join("");
+}
+
+function renderPubs() {
+  const rows = PUBS.map(p => ({ ...p, n: citesOf(p.id).length }));
+  rows.sort((a, b) => {
+    if (sortKey === "cites") return sortDir * (a.n - b.n) || ((b.year || 0) - (a.year || 0));
+    if (sortKey === "year") return sortDir * ((a.year || 0) - (b.year || 0)) || (b.n - a.n);
+    return sortDir * a.title.localeCompare(b.title, "en");
+  });
+  const body = document.getElementById("pub-body");
+  body.innerHTML = rows.map(p => {
+    const titleHtml = p.url ? `<a href="${esc(p.url)}">${esc(p.title)}</a>` : esc(p.title);
+    const count = p.n > 0
+      ? `<button type="button" class="count-btn" data-pub="${p.id}" aria-expanded="${open.has(p.id)}" aria-controls="c-${p.id}" aria-label="${p.n} citing works, ${open.has(p.id) ? "hide" : "show"} list">${p.n}</button>`
+      : `<span class="count-zero">0</span>`;
+    let html = `<tr><td><div class="p-title">${titleHtml}</div><div class="p-authors">${boldMe(p.authors)}</div>${p.venue ? `<div class="p-venue">${esc(p.venue)}</div>` : ""}</td><td class="num">${count}</td><td class="num year">${p.year || "–"}</td></tr>`;
+    if (open.has(p.id) && p.n > 0) {
+      const list = citesOf(p.id).sort((a, b) => b.year - a.year).map(c => `<li>
+        <div class="c-title">${c.url ? `<a href="${esc(c.url)}">${esc(c.title)}</a>` : esc(c.title)}</div>
+        <div class="c-meta">${esc(c.authors)}</div>
+        <div class="c-meta">${esc(c.venue)}, ${c.year}</div>
+        <div class="pills"><span class="pill ${c.kind}">${KIND_LABEL[c.kind]}</span><span class="pill">${esc(c.type)}</span></div>
+      </li>`).join("");
+      html += `<tr class="cites" id="c-${p.id}"><td colspan="3"><ul class="cite-list">${list}</ul></td></tr>`;
+    }
+    return html;
+  }).join("");
+  body.querySelectorAll(".count-btn").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.pub; open.has(id) ? open.delete(id) : open.add(id); renderPubs();
+    const again = body.querySelector(`.count-btn[data-pub="${id}"]`); if (again) again.focus();
+  }));
+  ["title", "cites", "year"].forEach(k => {
+    const btn = document.getElementById("sort-" + k);
+    if (k === sortKey) btn.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending"); else btn.removeAttribute("aria-sort");
+  });
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("mode-all").setAttribute("aria-pressed", m === "all");
+  document.getElementById("mode-ind").setAttribute("aria-pressed", m === "ind");
+  renderAll();
+}
+function setSort(k) {
+  if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = k === "title" ? 1 : -1; }
+  renderPubs();
+}
+function renderAll() { renderMetrics(); renderChart(); renderPubs(); }
+
+document.getElementById("mode-all").addEventListener("click", () => setMode("all"));
+document.getElementById("mode-ind").addEventListener("click", () => setMode("ind"));
+["title", "cites", "year"].forEach(k => document.getElementById("sort-" + k).addEventListener("click", () => setSort(k)));
+renderAll();
+</script>
+</body>
+</html>
