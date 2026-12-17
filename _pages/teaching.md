@@ -3,8 +3,12 @@ layout: page
 permalink: /teaching/
 title: Teaching
 nav: true
-nav_order: 2
+nav_order: 3
 ---
+## Summer Schools
+
+* [ESSLLI 2027](https://digits.ut.ee/esslli-2027/), University of Tartu, Estonia: Syllogistic Logic as a Lean Game (August 2027)
+
 ## Postdoc, Indiana University Bloomington
 
 * Math 301: [Linear Algebra and Applications](/teaching/math301/) (Fall 2026)
