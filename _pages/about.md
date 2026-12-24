@@ -43,6 +43,6 @@ My publications, talks, and projects are on the [Research](/research/) page.
 
 - **Aug 2027** (upcoming): I will teach the course "Syllogistic Logic as a Lean Game" at [ESSLLI 2027](https://digits.ut.ee/esslli-2027/), the 38th European Summer School in Logic, Language and Information, in Tartu, Estonia.
 - **Mar–Apr 2027** (upcoming): I will be a research member of the program [AxIOM: Building the Mathematical Library of the Future](https://www.slmath.org/axiom/412) at SLMath, Berkeley.
-- **Dec 2026**: I gave an online seminar talk, "What does it <s>m</s>Lean?", at Middle East Technical University (METU). [Slides](/files/what-does-it-lean.pdf)
+- **Dec 2026**: I gave a talk, "What does it <s>m</s>Lean?", at Middle East Technical University (METU). [Slides](/files/what-does-it-lean.pdf)
 - **Nov 2026**: I gave a talk, "Two-level type theory and its models", at the [FGC Higher Structures Seminar](https://fezagursey.bogazici.edu.tr/tr/pages/yuksek-yapilar-seminerleri-higher-structures-/6229), Feza Gürsey Center for Physics and Mathematics.
 - **Jul 2026**: My paper with Eric Jonathan Wang, [Formalizing the Bruck–Ryser–Chowla Theorem: Combinatorial Design Theory in Lean](https://doi.org/10.4230/LIPIcs.ITP.2026.19), appeared in the proceedings of ITP 2026.
